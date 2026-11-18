@@ -97,18 +97,6 @@ public static class User
         return Results.Ok();
     }
 
-    /*
-     * 
-{
-  "firstName": "Maggie",
-  "lastName": "Simpson",
-  "email": "maggie.simpson@simpsons.org",
-  "password": "MaggiesPassword",
-  "nationalStandardId": 1,
-  "title": "Ms.",
-  "canSignSAO": true
-}
-     * */
     public static async Task<IResult> RegisterUser(
         RegisterUserRequest request,
         IUserService userService,

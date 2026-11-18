@@ -1,6 +1,6 @@
 ﻿namespace CETrackerApi.Configuration;
 
-public class JwtConfig
+public record JwtConfig
 {
     public IEnumerable<string> ValidAudiences { get; set; }
     public string ValidIssuer { get; set; }

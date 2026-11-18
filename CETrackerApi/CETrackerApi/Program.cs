@@ -24,6 +24,9 @@ builder.Configuration
 JwtConfig jwtConfigOptions = new();
 builder.Configuration.GetSection(nameof(JwtConfig)).Bind(jwtConfigOptions);
 
+AppConfig appConfig = new();
+builder.Configuration.Bind(appConfig);
+
 // Add services to the container.
 
 builder.Services.AddCors(options =>
@@ -45,7 +48,6 @@ builder.Logging.SetMinimumLevel(LogLevel.Debug);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtConfig = builder.Configuration.GetSection("JwtConfig");
         var secret = jwtConfigOptions.Secret;
         var issuer = jwtConfigOptions.ValidIssuer;
         var audience = jwtConfigOptions.ValidAudiences;
@@ -101,6 +103,8 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddValidation();
 builder.Services.AddHttpClient();
 
+builder.Services.AddSingleton(jwtConfigOptions);
+builder.Services.AddSingleton(appConfig);
 builder.Services.AddScoped<IDataConnectionFactory, DataConnectionFactory>();
 builder.Services.AddScoped<ICeDataProvider, CeDataProvider>();
 builder.Services.AddScoped<TokenAccessor>();
