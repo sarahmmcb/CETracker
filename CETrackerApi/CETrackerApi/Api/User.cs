@@ -49,6 +49,7 @@ public static class User
 
     public static async Task<IResult> GetNationalStandards(
         ICeDataProvider ceDataProvider,
+        IConfiguration config,
         CancellationToken token)
     {
         var result = await ceDataProvider.GetNationalStandards(token);
@@ -97,18 +98,6 @@ public static class User
         return Results.Ok();
     }
 
-    /*
-     * 
-{
-  "firstName": "Maggie",
-  "lastName": "Simpson",
-  "email": "maggie.simpson@simpsons.org",
-  "password": "MaggiesPassword",
-  "nationalStandardId": 1,
-  "title": "Ms.",
-  "canSignSAO": true
-}
-     * */
     public static async Task<IResult> RegisterUser(
         RegisterUserRequest request,
         IUserService userService,

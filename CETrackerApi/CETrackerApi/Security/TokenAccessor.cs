@@ -2,7 +2,7 @@
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
-using CETrackerApi.Helpers;
+using CETrackerApi.Configuration;
 using Microsoft.IdentityModel.Logging;
 using Microsoft.IdentityModel.Tokens;
 
@@ -10,10 +10,12 @@ namespace CETrackerApi.Security;
 
 public class TokenAccessor
 {
+    private JwtConfig _jwtConfig { get; set; }
     private PropertyInfo[] _tokenProperties { get; set; }
     
-    public TokenAccessor()
+    public TokenAccessor(JwtConfig jwtConfig)
     {
+        _jwtConfig = jwtConfig;
         var type = typeof(Token);
         _tokenProperties = type.GetProperties();
     }
@@ -60,10 +62,9 @@ public class TokenAccessor
 
     private ClaimsPrincipal ValidateToken(string jwtToken)
     {
-        var jwtConfig = ConfigurationHelper.Section("JwtConfig");
-        var secret = jwtConfig.GetSection("Secret").Value;
-        var issuer = jwtConfig.GetSection("ValidIssuer").Value;
-        var audience = jwtConfig.GetSection("ValidAudiences").Get<List<string>>();
+        var secret = _jwtConfig.Secret;
+        var issuer = _jwtConfig.ValidIssuer;
+        var audience = _jwtConfig.ValidAudiences;
 
         IdentityModelEventSource.ShowPII = true;
 

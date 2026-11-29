@@ -1,5 +1,6 @@
 using System.Text;
 using CETrackerApi.Api;
+using CETrackerApi.Configuration;
 using CETrackerApi.Helpers;
 using CETrackerApi.Logic;
 using CETrackerApi.Middleware;
@@ -11,6 +12,21 @@ using Microsoft.OpenApi.Models;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
+
+//builder.Configuration.Sources.Clear();
+builder.Configuration.AddEnvironmentVariables();
+
+IHostEnvironment env = builder.Environment;
+
+builder.Configuration
+    .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", true, true);
+
+JwtConfig jwtConfigOptions = new();
+builder.Configuration.GetSection(nameof(JwtConfig)).Bind(jwtConfigOptions);
+
+AppConfig appConfig = new();
+builder.Configuration.Bind(appConfig);
 
 // Add services to the container.
 
@@ -33,10 +49,9 @@ builder.Logging.SetMinimumLevel(LogLevel.Debug);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtConfig = builder.Configuration.GetSection("JwtConfig");
-        var secret = jwtConfig.GetSection("Secret").Value;
-        var issuer = jwtConfig.GetSection("ValidIssuer").Value;
-        var audience = jwtConfig.GetSection("ValidAudiences").Get<List<string>>();
+        var secret = jwtConfigOptions.Secret;
+        var issuer = jwtConfigOptions.ValidIssuer;
+        var audience = jwtConfigOptions.ValidAudiences;
 
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
 
@@ -89,6 +104,8 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddValidation();
 builder.Services.AddHttpClient();
 
+builder.Services.AddSingleton(jwtConfigOptions);
+builder.Services.AddSingleton(appConfig);
 builder.Services.AddScoped<IDataConnectionFactory, DataConnectionFactory>();
 builder.Services.AddScoped<ICeDataProvider, CeDataProvider>();
 builder.Services.AddScoped<TokenAccessor>();

@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using Auth.Contracts;
 using Auth.Contracts.RequestContracts;
+using CETrackerApi.Configuration;
 
 namespace CETrackerApi.Logic;
 
@@ -10,7 +11,7 @@ public interface IUserService
     public Task UpdateUserData(UpdateUserDataRequest request, int updateUserId, CancellationToken token);
 }
 
-public class UserService(IHttpClientFactory _httpClientFactory, ICeDataProvider _ceDataProvider) : IUserService
+public class UserService(IHttpClientFactory _httpClientFactory, ICeDataProvider _ceDataProvider, AppConfig _appConfig) : IUserService
 {
     public async Task<int> RegisterUser(RegisterUserRequest registerUserRequest, CancellationToken token)
     {
@@ -29,7 +30,7 @@ public class UserService(IHttpClientFactory _httpClientFactory, ICeDataProvider 
     private async Task<int> CreateUser(RegisterUserRequest registerUserRequest, CancellationToken token)
     {
         var httpClient = _httpClientFactory.CreateClient();
-        httpClient.BaseAddress = new Uri("https://localhost:7143/api"); // TODO: Pull from config, need to bind config to object
+        httpClient.BaseAddress = new Uri(_appConfig.AuthApiBaseUrl);
 
         var createUserRequest = new CreateUserRequest
         {
@@ -41,7 +42,7 @@ public class UserService(IHttpClientFactory _httpClientFactory, ICeDataProvider 
             AccountStatus = AccountStatus.Active
         };
 
-        var response = await httpClient.PostAsJsonAsync("api/User/register", createUserRequest, token);
+        var response = await httpClient.PostAsJsonAsync(_appConfig.AuthApiRegisterUserUrl, createUserRequest, token);
         var responseContent = await response.Content.ReadAsStringAsync(token);
         Console.WriteLine(responseContent);
 
@@ -70,7 +71,7 @@ public class UserService(IHttpClientFactory _httpClientFactory, ICeDataProvider 
         {
             UserId = newUserId,
             NationalStandardId = request.NationalStandardId,
-            Title = request.Title,
+            Title = request.Title ?? string.Empty,
             CanSignSAO = request.CanSignSAO
         };
 
