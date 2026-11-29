@@ -13,7 +13,8 @@ using Microsoft.OpenApi.Models;
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.Sources.Clear();
+//builder.Configuration.Sources.Clear();
+builder.Configuration.AddEnvironmentVariables();
 
 IHostEnvironment env = builder.Environment;
 

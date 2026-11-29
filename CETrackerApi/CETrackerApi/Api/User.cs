@@ -49,6 +49,7 @@ public static class User
 
     public static async Task<IResult> GetNationalStandards(
         ICeDataProvider ceDataProvider,
+        IConfiguration config,
         CancellationToken token)
     {
         var result = await ceDataProvider.GetNationalStandards(token);

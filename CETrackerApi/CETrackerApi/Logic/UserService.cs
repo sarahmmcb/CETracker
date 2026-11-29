@@ -71,7 +71,7 @@ public class UserService(IHttpClientFactory _httpClientFactory, ICeDataProvider 
         {
             UserId = newUserId,
             NationalStandardId = request.NationalStandardId,
-            Title = request.Title,
+            Title = request.Title ?? string.Empty,
             CanSignSAO = request.CanSignSAO
         };
 
